@@ -1,0 +1,30 @@
+name: Build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkita64:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install FreeType
+        run: dkp-pacman -S --needed --noconfirm switch-freetype
+
+      - name: Build
+        run: make -j"$(nproc)"
+
+      - name: Package SD files
+        run: |
+          mkdir -p dist/config/hbmenu-pin
+          cp hbmenu-pin.nro dist/
+          cp sd/config/hbmenu-pin/config.ini dist/config/hbmenu-pin/
+          cp README.md dist/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hbmenu-pin
+          path: dist
