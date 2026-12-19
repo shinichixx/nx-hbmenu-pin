@@ -5,6 +5,10 @@ Atmosphère console, tapping Album opens the Homebrew Menu, which is a short ste
 managers, save editors and other tools that can break things. This puts a PIN in front of it.
 The rest of the console stays as it is.
 
+> [!WARNING]
+> Only tested on my Nintendo Switch OLED. It has **not** been tested on the original
+> Nintendo Switch or the Switch Lite. Use at your own risk.
+
 <img src="docs/pin-screen.png" width="640" alt="PIN screen">
 
 When you open Album (or hold R while starting a game), Atmosphère's homebrew loader always
