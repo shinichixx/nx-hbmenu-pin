@@ -2,7 +2,11 @@ name: Build
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -11,8 +15,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install FreeType
-        run: dkp-pacman -S --needed --noconfirm switch-freetype
+      - name: Install tools
+        run: |
+          dkp-pacman -S --needed --noconfirm switch-freetype
+          apt-get update -qq && apt-get install -y -qq zip git >/dev/null
 
       - name: Build
         run: make -j"$(nproc)"
@@ -23,8 +29,28 @@ jobs:
           cp hbmenu-pin.nro dist/
           cp sd/config/hbmenu-pin/config.ini dist/config/hbmenu-pin/
           cp README.md dist/
+          (cd dist && zip -qr ../hbmenu-pin.zip .)
 
       - uses: actions/upload-artifact@v4
         with:
           name: hbmenu-pin
           path: dist
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: hbmenu PIN (build ${{ github.run_number }})
+          make_latest: true
+          files: |
+            hbmenu-pin.zip
+            hbmenu-pin.nro
+
+      - name: Push to dist branch
+        run: |
+          cp hbmenu-pin.zip dist/
+          cd dist
+          git init -q -b dist
+          git add -A
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Build ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}" dist
